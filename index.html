@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Album Foto Kolase (Portrait)</title>
+  <title>Album Foto Kolase</title>
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
   <style>
     :root {
-      --bg-dark: #1b3027;
-      --bg-panel: #244034;
-      --accent: #cbd9b5;
+      --bg-dark: #141a17;
+      --bg-panel: #1f2b25;
+      --accent: #e4ebd9;
       --text-light: #f4f7f0;
     }
 
@@ -21,13 +21,24 @@
     }
 
     body {
-      background: radial-gradient(circle at center, var(--bg-panel) 0%, var(--bg-dark) 100%);
+      background-color: var(--bg-dark);
       color: var(--text-light);
       font-family: system-ui, -apple-system, sans-serif;
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
+    }
+
+    /* Layer latar dinamis dengan transisi halus */
+    #dynamic-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at center, var(--bg-panel) 0%, var(--bg-dark) 100%);
+      transition: background 0.85s ease;
+      pointer-events: none;
     }
 
     header {
@@ -35,9 +46,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(0, 0, 0, 0.25);
-      backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(8px);
       z-index: 20;
+      position: relative;
     }
 
     header h1 {
@@ -49,7 +61,7 @@
 
     .page-info {
       font-size: 0.85rem;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
       padding: 4px 12px;
       border-radius: 99px;
     }
@@ -62,9 +74,9 @@
       padding: 36px 24px;
       position: relative;
       overflow: visible;
+      z-index: 10;
     }
 
-    /* Tetap visible agar sudut kertas yang dibalik menyembul bebas ke atas & bawah */
     #album-container,
     .stf__parent,
     .stf__wrapper,
@@ -81,7 +93,6 @@
       inset: 0 !important;
     }
 
-    /* Kunci posisi item halaman & sembunyikan antrean halaman yang tidak aktif */
     .stf__item {
       position: absolute !important;
       top: 0;
@@ -93,10 +104,10 @@
     }
 
     .page {
-      background-color: #16261f;
+      background-color: #161817;
       overflow: hidden;
       position: relative;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
     }
 
     .page img {
@@ -107,7 +118,6 @@
       pointer-events: none;
     }
 
-    /* Efek bayangan lipatan tengah buku */
     .page.--left::after {
       content: "";
       position: absolute;
@@ -132,27 +142,29 @@
       justify-content: center;
       align-items: center;
       gap: 10px;
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(8px);
       z-index: 20;
+      position: relative;
     }
 
     button {
       background: var(--accent);
-      color: var(--bg-dark);
+      color: #141a17;
       border: none;
       padding: 8px 14px;
       border-radius: 8px;
       font-weight: 600;
       font-size: 0.85rem;
       cursor: pointer;
-      transition: transform 0.15s, opacity 0.15s;
+      transition: transform 0.15s, opacity 0.15s, background-color 0.6s ease;
     }
 
     button:hover { opacity: 0.9; }
     button:active { transform: scale(0.96); }
 
     button.secondary {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       color: var(--text-light);
     }
 
@@ -179,17 +191,14 @@
     }
 
     @media (max-width: 640px) {
-      main {
-        padding: 24px 12px;
-      }
-      button {
-        padding: 7px 10px;
-        font-size: 0.78rem;
-      }
+      main { padding: 24px 12px; }
+      button { padding: 7px 10px; font-size: 0.78rem; }
     }
   </style>
 </head>
 <body>
+
+  <div id="dynamic-bg"></div>
 
   <header>
     <h1>Album Foto Kolase</h1>
@@ -213,24 +222,19 @@
   </div>
 
   <script>
-    // ================= KONFIGURASI PORTRAIT 2:3 =================
+    // ================= KONFIGURASI =================
     const FOLDER = "images";
     const FILE_PREFIX = "Kolase";
     const TOTAL_PAGES = 24;      // 1 cover + 22 Kolase + 1 cover_ = 24 halaman
     const IMAGE_EXT = "jpg";
-    const PAGE_WIDTH = 400;      // Rasio 2:3 presisi untuk 2000x3000 px
+    const PAGE_WIDTH = 400;      // Portrait 2:3 (Ubah ke 600x400 untuk Landscape 3:2)
     const PAGE_HEIGHT = 600;
-    // ============================================================
+    // ===============================================
 
     function getImagePath(pageNumber) {
-      if (pageNumber === 1) {
-        return `${FOLDER}/cover.${IMAGE_EXT}`;
-      }
-      if (pageNumber === TOTAL_PAGES) {
-        return `${FOLDER}/cover_.${IMAGE_EXT}`;
-      }
-      const kolaseIndex = pageNumber - 1;
-      return `${FOLDER}/${FILE_PREFIX} (${kolaseIndex}).${IMAGE_EXT}`;
+      if (pageNumber === 1) return `${FOLDER}/cover.${IMAGE_EXT}`;
+      if (pageNumber === TOTAL_PAGES) return `${FOLDER}/cover_.${IMAGE_EXT}`;
+      return `${FOLDER}/${FILE_PREFIX} (${pageNumber - 1}).${IMAGE_EXT}`;
     }
 
     function getPageLabel(pageNumber) {
@@ -243,6 +247,72 @@
     const indicator = document.getElementById("page-indicator");
     const zoomModal = document.getElementById("zoom-modal");
     const zoomImg = document.getElementById("zoom-img");
+    const dynamicBg = document.getElementById("dynamic-bg");
+    const pageImages = []; // Simpan referensi elemen img untuk ekstraksi warna
+
+    // Ekstraksi warna dominan dari elemen <img> menggunakan canvas mini
+    const colorCache = {};
+    const sampleCanvas = document.createElement("canvas");
+    const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+    sampleCanvas.width = 24;
+    sampleCanvas.height = 24;
+
+    function extractDominantColor(imgEl, index) {
+      if (colorCache[index]) return colorCache[index];
+      try {
+        sampleCtx.drawImage(imgEl, 0, 0, 24, 24);
+        const data = sampleCtx.getImageData(0, 0, 24, 24).data;
+        let r = 0, g = 0, b = 0, count = 0;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const pr = data[i], pg = data[i + 1], pb = data[i + 2];
+          // Abaikan piksel putih polos bingkai kolase (>235) dan hitam pekat (<20)
+          const brightness = (pr + pg + pb) / 3;
+          if (brightness > 20 && brightness < 235) {
+            r += pr;
+            g += pg;
+            b += pb;
+            count++;
+          }
+        }
+
+        if (count === 0) return { r: 36, g: 64, b: 52 };
+
+        const result = {
+          r: Math.round(r / count),
+          g: Math.round(g / count),
+          b: Math.round(b / count)
+        };
+        colorCache[index] = result;
+        return result;
+      } catch (e) {
+        return { r: 36, g: 64, b: 52 };
+      }
+    }
+
+    function updateDynamicBackground(pageIndex) {
+      const imgEl = pageImages[pageIndex];
+      if (!imgEl || !imgEl.complete || imgEl.naturalWidth === 0) return;
+
+      const { r, g, b } = extractDominantColor(imgEl, pageIndex);
+
+      // Redupkan intensitas warna agar latar tetap elegan dan foto menonjol
+      const centerR = Math.round(r * 0.34);
+      const centerG = Math.round(g * 0.34);
+      const centerB = Math.round(b * 0.34);
+
+      const edgeR = Math.round(r * 0.16);
+      const edgeG = Math.round(g * 0.16);
+      const edgeB = Math.round(b * 0.16);
+
+      // Sesuaikan aksen warna lembut untuk tombol & judul
+      const accR = Math.min(255, Math.round(r * 0.45 + 155));
+      const accG = Math.min(255, Math.round(g * 0.45 + 155));
+      const accB = Math.min(255, Math.round(b * 0.45 + 155));
+
+      dynamicBg.style.background = `radial-gradient(circle at center, rgb(${centerR}, ${centerG}, ${centerB}) 0%, rgb(${edgeR}, ${edgeG}, ${edgeB}) 100%)`;
+      document.documentElement.style.setProperty("--accent", `rgb(${accR}, ${accG}, ${accB})`);
+    }
 
     for (let i = 1; i <= TOTAL_PAGES; i++) {
       const pageDiv = document.createElement("div");
@@ -257,6 +327,11 @@
       img.alt = getPageLabel(i);
       img.loading = "eager";
 
+      // Saat sampul depan selesai dimuat pertama kali, langsung terapkan warnanya
+      if (i === 1) {
+        img.onload = () => updateDynamicBackground(0);
+      }
+
       img.onerror = () => {
         pageDiv.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#cbd9b5;font-size:13px;padding:16px;text-align:center;">
           File tidak ditemukan:<br><b>${filePath}</b>
@@ -267,6 +342,7 @@
 
       pageDiv.appendChild(img);
       container.appendChild(pageDiv);
+      pageImages.push(img);
     }
 
     const isMobilePortrait = window.innerWidth < 768 && window.innerHeight > window.innerWidth;
@@ -290,8 +366,10 @@
     pageFlip.loadFromHTML(document.querySelectorAll(".page"));
 
     pageFlip.on("flip", (e) => {
-      const current = e.data + 1;
+      const idx = e.data;
+      const current = idx + 1;
       indicator.textContent = `${getPageLabel(current)} (${current} / ${TOTAL_PAGES})`;
+      updateDynamicBackground(idx);
     });
 
     document.getElementById("btn-prev").onclick = () => pageFlip.flipPrev();
